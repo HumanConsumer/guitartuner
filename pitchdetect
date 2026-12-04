@@ -1,0 +1,25 @@
+fs = 44100;
+data=audioread("C:\Users\arina\Desktop\E26\DSP\tuner\1st.wav");
+dataL=length(data);
+
+
+%%
+subplot(2,2,1)
+plot(data)
+%%
+p = nextpow2(dataL);
+n = 2^p;
+Y = fft(data,n);
+
+f = fs*(0:(n/2))/n;
+G = abs(Y/sqrt(n)).^2;
+subplot(2,2,2)
+plot(f,G(1:n/2+1))
+%%
+
+
+[m,i]=max(G,[],1,"linear");
+f0=i*fs/n
+
+%%
+%pitch=findPitch(data,fs)
