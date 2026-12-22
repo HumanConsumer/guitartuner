@@ -42,7 +42,7 @@ nodes = ["C", "C#","D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]; %array
 
 
 Label = text(0.8,40,'Note: --'); % display current note
-
+% n: the function makes a 2nd order???
 %4th-order Butterworth bandpass filter, 70 Hz lower cutoff, 1200 Hz higher cutoff
 [b, a] = butter(2, [70 1200]/(fs/2), 'bandpass');  
 
@@ -64,7 +64,7 @@ end
 copyfile('sil.wav','C:\Users\arina\Desktop\E26\DSP\tuner_fin\samples\');
 s = audioread('sil.wav');
 s = filter(b, a, s);
-thr = 4 * rms(s)
+thr = 4 * rms(s);
 
 %%
 input(['Press Enter and play string']);
@@ -78,8 +78,8 @@ while j > 1
     audiowrite('sample.wav', x(:,1), fs);
     copyfile('sample.wav','C:\Users\arina\Desktop\E26\DSP\tuner_fin\samples\');
 %sound(x(:,1), fs)
-    %%
-    data=audioread("C:\Users\arina\Desktop\E26\DSP\tuner_fin\sample.wav"); %put your repository folder where the matlab file is stored
+    %%                                      % n: added samples folder to path
+    data=audioread("C:\Users\arina\Desktop\E26\DSP\tuner_fin\samples\sample.wav"); %put your repository folder where the matlab file is stored
     dataL=length(data);
 
 
@@ -89,12 +89,22 @@ while j > 1
     p = nextpow2(dataL);
     n = 2^p;
     Y = fft(data,n);
+    
 
     f = fs*(0:(n/2))/n;
     G = abs(Y/sqrt(n)).^2;
 
 %% 
     filt = filter(b, a, data);
+    
+    % n: if the root mean average is below threshold, set flag
+    if rms(filt) < thr
+        silent = true;
+    else 
+        silent = false;
+    end
+
+
     filtL = length(filt);
     %%
     %t = (0:dataL-1)/fs;
@@ -122,31 +132,43 @@ while j > 1
     %title('Spectrum of the filtered Sample')
     
 
-    
 
     [k,i]=max(H,[],1,"linear"); %finds the maxima in the sampled data at index i
-    %%
-    f0=(i*fs/n); %scales the index position to the fundamental frequency in Hz
+
+    %% n: matlab counts from 1 so we need to go 1 back
+    f0=((i-1)*fs/n); %scales the index position to the fundamental frequency in Hz
     
-    %%
-    v = 69 + 12 *log2(f0/440); % MIDI number(v), digital standard
-    note = mod(v, 12);
-    octave = floor((v/12)-1); 
-    val = round(note);
-    Cents = (note -val) * 100; % how off tune you are
+    %% n: if there is not silent compared to threshold then calc it
+    if ~silent && f0 > 0
+        v = round( 69 + 12 *log2(f0/440)); % MIDI number(v), digital standard
 
-    if val == 12 % if we overflow, circle back
-        val = 0;
+        % previously val was rounded but note was not, leading octave to be
+        % nonrounded while note is rounded
+        note = mod(v, 12);
+        octave = floor((v/12))-1; 
+        val = note;
+        Cents = (note -val) * 100; % how off tune you are
+    
+        if val == 12 % if we overflow, circle back
+            val = 0;
+        end
+        val = val+1; % matlab array start at 1
+        set(Label, 'String', sprintf('Note: %s%d | Cents: %.1f', nodes(val), octave,Cents));
+
+        clearpoints(h); % delete previous point
+        addpoints(h,0.5,Cents); % add new point
+
+    else
+        % don't do anything if silent
+        set(Label, 'String', sprintf('Note: -- | Cents: --'));
+        clearpoints(h); % delete previous point
     end
-    val = val+1; % matlab array start at 1
 
-
-    set(Label, 'String', sprintf('Note: %s%d | Cents: %.1f', nodes(val), octave,Cents));
+    
 
     % part below draws plot
     %% ----------------------------------------------------------
-    clearpoints(h); % delete previous point
-    addpoints(h,0.5,Cents); % add new point
+
     drawnow;
 
 
