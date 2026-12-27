@@ -140,14 +140,14 @@ while j > 1
     
     %% n: if there is not silent compared to threshold then calc it
     if ~silent && f0 > 0
-        v = round( 69 + 12 *log2(f0/440)); % MIDI number(v), digital standard
+        v = 69 + 12 *log2(f0/440); % MIDI number(v), digital standard
 
         % previously val was rounded but note was not, leading octave to be
         % nonrounded while note is rounded
         note = mod(v, 12);
         octave = floor((v/12))-1; 
         val = note;
-        Cents = (note -val) * 100; % how off tune you are
+        Cents = (note - val) * 100; % how off tune you are
     
         if val == 12 % if we overflow, circle back
             val = 0;
@@ -181,7 +181,7 @@ while j > 1
 
      % change this delay to whatever our refresh rate is in seconds
     pause(0.8) 
-    delete("C:\Users\arina\Desktop\E26\DSP\tuner_fin\sample.wav")
+    delete("C:\Users\arina\Desktop\E26\DSP\tuner_fin\samples\sample.wav")
     
 end
 %if using recalibration function sil file needs to be overwriten aswell
