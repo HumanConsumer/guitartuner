@@ -144,10 +144,11 @@ while j > 1
 
         % previously val was rounded but note was not, leading octave to be
         % nonrounded while note is rounded
-        note = mod(v, 12);
-        octave = floor((v/12))-1; 
-        val = note;
-        Cents = (note - val) * 100; % how off tune you are
+        m = round(v);
+        note = mod(m, 12);
+        val = round(note);
+        octave = floor(m/12)-1; 
+        Cents = (v - m) * 100; % how off tune you are
     
         if val == 12 % if we overflow, circle back
             val = 0;
