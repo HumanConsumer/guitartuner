@@ -100,8 +100,9 @@ while j > 1
     filt = filter(b, a, data);
     filtL = length(filt);
     %%
-   
+    %plots in time domain
     %figure
+    %t = (0:dataL-1)/fs;
     %subplot(2,1,1); plot(t, data);  title('raw sample')      
     %xlabel('Time (s)')
     %subplot(2,1,2); plot(t, filt); title('filtered sample')
