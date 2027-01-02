@@ -129,8 +129,12 @@ while j > 1
     
 
     [k,i]=max(H,[],1,"linear"); %finds the maxima in the sampled data at index i
-    %%
-    f0=(i*fs/n); %scales the index position to the fundamental frequency in Hz
+    
+     %% n: matlab counts from 1 so we need to go 1 back
+    f0=((i-1)*fs/n); %scales the index position to the fundamental frequency in Hz
+    
+    %% n: if there is not silent compared to threshold then calc it
+     if ~silent && f0 > 0
     
     %%
     v = 69 + 12 *log2(f0/440); % MIDI number(v), digital standard
@@ -147,19 +151,17 @@ while j > 1
 
     set(Label, 'String', sprintf('Note: %s%d | Cents: %.1f', nodes(val), octave,Cents));
 
+    else
+        % don't do anything if silent
+        set(Label, 'String', sprintf('Note: -- | Cents: --'));
+        clearpoints(h); % delete previous point
+    end
+    
     % part below draws plot
     %% ----------------------------------------------------------
     clearpoints(h); % delete previous point
     addpoints(h,0.5,Cents); % add new point
     drawnow;
-
-
-
-
-
-
-   
-  
 
      % change this delay to whatever our refresh rate is in seconds
     pause(0.5) 
